@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
 	  <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904</NoWarn>
 	  <WarningsNotAsErrors>NU1902</WarningsNotAsErrors>
+	  <UserSecretsId>341eba11-5d3f-464f-892b-32226806bbb0</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

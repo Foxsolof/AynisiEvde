@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AynısıEvde.Pages.account
 {
-    public class RegisterModel : PageModel
+    public class RegisterModel : BaseButtonedPageModel
     {
         private readonly testdatabase _db;
         private readonly IPasswordHasher<kullanıcı> _hasher;

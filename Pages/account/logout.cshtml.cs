@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AynısıEvde.Pages.account
 {
-    public class LogoutModel : PageModel
+    public class LogoutModel : BaseButtonedPageModel
     {
         public IActionResult OnGet() => RedirectToPage("/Index");
 

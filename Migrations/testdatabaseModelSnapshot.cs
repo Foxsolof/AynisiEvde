@@ -126,8 +126,15 @@ namespace AynısıEvde.Migrations
 
                     b.Property<string>("password")
                         .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("privilege_level")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("nvarchar(100)")
+                        .HasDefaultValue("user");
 
                     b.Property<string>("username")
                         .IsRequired()

@@ -14,8 +14,12 @@ namespace AynısıEvde.model
         [StringLength(100)]
         public string username { get; set; }
         [Required (ErrorMessage ="şifre zorunludur.")]
-        [StringLength(100)]
+        [StringLength(200)]
         public string password { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string privilege_level { get; set; } = "user";
+
         [Required(ErrorMessage = "mail zorunludur.")]
         public string email { get; set; }
 

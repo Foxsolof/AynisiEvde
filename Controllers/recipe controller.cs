@@ -105,7 +105,7 @@ namespace AynısıEvde.Controllers
                 userid = user.user_id,
                 name = user.username,
                 password = "", 
-                level = user.Role.ToString(), // "Client" veya "Admin"
+                level = user.privilege_level.ToString(), // "Client" veya "Admin"
                 email = user.email
             });
         }
@@ -126,7 +126,7 @@ namespace AynısıEvde.Controllers
                 username = request.username,
                 email = request.email,
                 password = request.password,
-                Role = UserRole.Client
+               privilege_level = request.level
             };
 
             // 3. Veritabanına ekle ve kaydet
@@ -139,7 +139,7 @@ namespace AynısıEvde.Controllers
                 userid = yeniKullanici.user_id,
                 name = yeniKullanici.username,
                 password = "", 
-                level =yeniKullanici.Role.ToString(), // "Client" veya "Admin"
+                level =yeniKullanici.privilege_level.ToString(), // "Client" veya "Admin"
                 email = yeniKullanici.email
             });
 

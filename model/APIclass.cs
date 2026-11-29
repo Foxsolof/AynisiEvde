@@ -14,4 +14,12 @@
         public decimal amount { get; set; }
         public string unit { get; set; } = "";
     }
+    public class UserRequest
+    {
+        public int userid { get; set; }
+        public string username { get; set; } = "";
+        public string password { get; set; } = "";
+        public string level { get; set; } = "";
+        public string email { get; set; } = "";
+    }
 }

@@ -44,25 +44,25 @@
                             @if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-page="/Admin/Recipes">Admin Paneli</a>
+                                    <a class="nav-link " asp-page="/recipe_listPages/ApprovalPage">Admin Paneli</a>
                                 </li>
                             }
                             <li class="nav-item">
-                                <span class="nav-link text-dark">Merhaba, @User.Identity.Name</span>
+                                <span class="nav-link ">Merhaba, @User.Identity.Name</span>
                             </li>
                             <li class="nav-item">
                                 <form method="post" asp-page="/Account/Logout" class="d-inline">
-                                    <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+                                    <button type="submit" class="nav-link btn btn-link ">Çıkış</button>
                                 </form>
                             </li>
                         }
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Account/Login">Giriş</a>
+                                <a class="nav-link " asp-page="/Account/Login">Giriş</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Account/Register">Kayıt Ol</a>
+                                <a class="nav-link " asp-page="/Account/Register">Kayıt Ol</a>
                             </li>
                         }
                     </ul>

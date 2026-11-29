@@ -33,17 +33,38 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link " asp-area="" asp-page="/recipe_listPages/Index">tarif modifikasyon</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " asp-area="" asp-page="/testone">test one</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " asp-area="" asp-page="/account/register">kullanıcı kaydı</a>
-                        </li>
-                        
+                        </li>                        
                         <li class="nav-item">
                             <a class="nav-link " asp-area="" asp-page="/Privacy">Privacy/GİZLİ</a>
                         </li>
+                    </ul>
+                    <ul class="navbar-nav">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-page="/Admin/Recipes">Admin Paneli</a>
+                                </li>
+                            }
+                            <li class="nav-item">
+                                <span class="nav-link text-dark">Merhaba, @User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+                                <form method="post" asp-page="/Account/Logout" class="d-inline">
+                                    <button type="submit" class="nav-link btn btn-link text-dark">Çıkış</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Account/Login">Giriş</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Account/Register">Kayıt Ol</a>
+                            </li>
+                        }
                     </ul>
                     <form method="post" asp-page-handler="ToggleTheme" style="margin:0;">
                         <input type="hidden" name="id" id="currentRecipeId" value="" />

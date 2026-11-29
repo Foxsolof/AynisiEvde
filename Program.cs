@@ -33,8 +33,8 @@ builder.Services.AddScoped<IPasswordHasher<kullanıcı>, PasswordHasher<kullanı
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(o =>
     {
-        o.LoginPath = "/Account/Login";
-        o.AccessDeniedPath = "/Account/AccessDenied";
+        o.LoginPath = "/account/login";
+        o.AccessDeniedPath = "/account/access_denied";
         o.ExpireTimeSpan = TimeSpan.FromDays(2);
         o.SlidingExpiration = true;
     });

@@ -2,7 +2,10 @@ using AynısıEvde.data;
 using Microsoft.EntityFrameworkCore;
 using AynısıEvde.model;                                 
 using Microsoft.AspNetCore.Authentication.Cookies;       
-using Microsoft.AspNetCore.Identity;                    
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,16 +30,32 @@ builder.Services.AddCors(options =>
                         .AllowAnyHeader());
 });
 
-// ---- YENİ BLOK BAŞLANGIÇ: giriş sistemi servisleri ----
+
 builder.Services.AddScoped<IPasswordHasher<kullanıcı>, PasswordHasher<kullanıcı>>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    //.net tarafı için cookie ile hesap bilgisi tutma
     .AddCookie(o =>
     {
         o.LoginPath = "/account/login";
         o.AccessDeniedPath = "/account/access_denied";
         o.ExpireTimeSpan = TimeSpan.FromDays(2);
         o.SlidingExpiration = true;
+    }).AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, o =>
+    {
+        //flutter tarafı için JWT ile token kontrolü
+        o.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
     });
 
 builder.Services.AddAuthorizationBuilder()

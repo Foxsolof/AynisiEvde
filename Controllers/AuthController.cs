@@ -36,7 +36,7 @@ namespace AynısıEvde.Controllers
         public async Task<IActionResult> Login([FromBody] AuthRequest req)
         {
             var user = await _db.user_data_table
-                .FirstOrDefaultAsync(u => u.email == req.email);
+                .FirstOrDefaultAsync(u => (u.email == req.email || u.username==req.email));
             var ok = false;
 
             if (user != null)

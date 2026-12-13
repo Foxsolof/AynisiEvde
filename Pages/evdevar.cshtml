@@ -1,142 +1,97 @@
 ﻿@page
 @model AynısıEvde.Pages.evdevarModel
 @{
-    ViewData["Title"] = "Malzemelerim";
+    ViewData["Title"] = "malzemeye göre arama";
 }
 
-<h1>Malzemelerim</h1>
+<h1 style="padding-bottom=10px">Evdeki Malzemelerim</h1s>
 
-@if (!string.IsNullOrEmpty(Model.Message))
+@if (Model.Mesaj != null && Model.isdebug)
 {
-    <div class="alert alert-success">@Model.Message</div>
+    <div class="alert alert-success">@Model.Mesaj</div>
 }
 
-<form method="post">
-    <!-- Arama kutusu + altında açılan öneri listesi -->
-    <div class="position-relative mb-4">
-        <input id="search" type="text" class="form-control"
-               placeholder="Malzeme ara ve ekle..." autocomplete="off" />
-        <div id="results" class="list-group position-absolute w-100 shadow"
-             style="z-index: 10; max-height: 250px; overflow-y: auto;"></div>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-10">
+        <input asp-for="Arama" class="form-control" placeholder="Malzeme ara..." />
     </div>
-
-    <!-- Evde olan malzemeler -->
-    <h5>Evdeki malzemeler</h5>
-    <div id="owned" class="list-group mb-3"></div>
-
-    <!-- Kaydet'e basılınca sunucuya giden gizli alanlar buraya yazılır -->
-    <div id="hidden"></div>
-
-    <button type="submit" class="btn btn-success">Kaydet</button>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-secondary w-100">Ara</button>
+    </div>
 </form>
 
-<script>
-    // @@ts-nocheck
-    // Tüm malzemeler (Id, Name, Unit, Has) sunucudan geliyor
-    var all = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Ingredients));
+@* sonuç listeleme *@
+@if (!string.IsNullOrEmpty(Model.Arama))
+{
+    <h4>Arama sonuçları</h4>
 
-    // Evde olanların numaraları
-    var owned = new Set(all.filter(function (i) { return i.Has; }).map(function (i) { return i.Id; }));
-
-    var search = document.getElementById('search');
-    var results = document.getElementById('results');
-    var ownedBox = document.getElementById('owned');
-    var hidden = document.getElementById('hidden');
-
-    // Evdeki malzemeler listesini ve gizli form alanlarını yeniden çizer
-    function renderOwned() {
-        ownedBox.innerHTML = '';
-        hidden.innerHTML = '';
-
-        var items = all.filter(function (i) { return owned.has(i.Id); })
-                       .sort(function (a, b) { return a.Name.localeCompare(b.Name, 'tr'); });
-
-        if (items.length === 0) {
-            var empty = document.createElement('div');
-            empty.className = 'list-group-item text-muted';
-            empty.textContent = 'Henüz malzeme eklemedin.';
-            ownedBox.appendChild(empty);
-        }
-
-        items.forEach(function (i) {
-            // Listedeki satır: ad, birim ve çıkarma butonu
-            var row = document.createElement('div');
-            row.className = 'list-group-item d-flex align-items-center';
-
-            var name = document.createElement('span');
-            name.textContent = i.Name;
-            row.appendChild(name);
-
-            var unit = document.createElement('small');
-            unit.className = 'text-muted ms-2';
-            unit.textContent = '(' + i.Unit + ')';
-            row.appendChild(unit);
-
-            var rm = document.createElement('button');
-            rm.type = 'button';
-            rm.className = 'btn btn-outline-danger btn-sm ms-auto';
-            rm.textContent = '✕';
-            rm.onclick = function () { owned.delete(i.Id); renderOwned(); renderResults(); };
-            row.appendChild(rm);
-
-            ownedBox.appendChild(row);
-
-            // Sunucuya gönderilecek gizli alan (SelectedIds)
-            var input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'SelectedIds';
-            input.value = i.Id;
-            hidden.appendChild(input);
-        });
+    @if (Model.Sonuclar.Count == 0)
+    {
+        <p>Eşleşen yeni malzeme yok (ya da zaten evde).</p>
     }
-
-    // Arama kutusuna yazılana göre öneri listesini çizer (zaten evde olanlar çıkmaz)
-    function renderResults() {
-        results.innerHTML = '';
-        var q = search.value.toLowerCase().trim();
-        if (q === '') return;
-
-        var matches = all.filter(function (i) {
-            return !owned.has(i.Id) && i.Name.toLowerCase().includes(q);
-        }).slice(0, 8);
-
-        if (matches.length === 0) {
-            var none = document.createElement('div');
-            none.className = 'list-group-item text-muted';
-            none.textContent = 'Eşleşen malzeme yok.';
-            results.appendChild(none);
-            return;
-        }
-
-        matches.forEach(function (i) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'list-group-item list-group-item-action';
-            btn.textContent = i.Name + ' (' + i.Unit + ')';
-            btn.onclick = function () { addItem(i.Id); };
-            results.appendChild(btn);
-        });
+    else
+    {
+        <table class="table">
+            <tbody>
+                @foreach (var malzeme in Model.Sonuclar)
+                {
+                <tr>
+                    <td>@malzeme.ingredient_name </td>
+                    <td>
+                        @*OnPostekleAsync e gider*@
+                        <form method="post" asp-page-handler="Ekle" asp-route-id="@malzeme.ingredient_id">
+                            <input type="hidden" name="Arama" value="@Model.Arama" />
+                            <button type="submit" class="btn btn-success btn-sm">Ekle</button>
+                        </form>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
     }
+}
 
-    // Malzemeyi evdekilere ekler ve arama kutusunu temizler
-    function addItem(id) {
-        owned.add(id);
-        search.value = '';
-        renderOwned();
-        renderResults();
-        search.focus();
+
+<h4>Evdeki malzemeler</h4>
+
+@if (Model.evdekiler_liste.Count == 0)
+{
+    <p>listen boş. yukarıdan/aşağıdan arama yapabilirsin.</p>
+}
+else
+{
+    <table class="table">
+        <tbody>
+            @foreach (var malzeme in Model.evdekiler_liste)
+            {
+                <tr>
+                    <td>@malzeme.ingredient_name (@malzeme.ingredient_unit)</td>
+                    <td>
+                        @*OnPostCikarAsync e gider*@
+                        <form method="post" asp-page-handler="Cikar" asp-route-id="@malzeme.ingredient_id">
+                            <input type="hidden" name="Arama" value="@Model.Arama" />
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Çıkar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+    @* Evdeki malzemelerle yapılabilecek yemekler *@
+    <h4 class="mt-4">Yapabileceğin yemekler (@Model.Yapilabilir_yemekler.Count adet)</h4>
+
+    @if (Model.Yapilabilir_yemekler.Count == 0)
+    {
+        <p>Evdeki malzemelerle yapılabilecek onaylı bir tarif yok.</p>
     }
-
-    search.addEventListener('input', renderResults);
-
-    // Enter: ilk öneriyi ekler (formu göndermez)
-    search.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-            e.preventDefault();
-            var first = results.querySelector('button');
-            if (first) first.click();
+    else
+    {
+        @foreach (var tarif in Model.Yapilabilir_yemekler)
+        {
+            <details class="mb-2">
+                <summary><strong>@tarif.recipe_name</strong></summary>
+                <p style="white-space: pre-line">@tarif.recipe</p>
+            </details>
         }
-    });
-
-    renderOwned();
-</script>
+    }

@@ -6,59 +6,50 @@
 
 <body class="main-body1">
 
-    <div class="main-container1"><div class="main-textstyle1">Aynısı evdeye hoşgeldin, @Model.username.</div>
-        <div class="main-video-container-small"> 
-            <div style="position:absolute; top:20px;left:10px" >
-                <h4>@Model.videotitles[0]</h4>
-                <iframe src="https://www.youtube.com/embed/_TQEHoEgXvg">
-                        height=180px
-                        width=320px
-                        title="YouTube video player"
-                        frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen
-                </iframe>
-            </div>
-            <div style="position:absolute; top:20px;right:10px">
-                <h4>@Model.videotitles[1]</h4>
-                <iframe src="https://www.youtube.com/embed/4QpSC_noYzk">
-                        height=180px
-                        width=320px
-                        title="YouTube video player"
-                        frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen
-                </iframe>
-            </div>
-            <div style="position:absolute; bottom:20px;left:10px">
-                <h4>@Model.videotitles[2]</h4>
-                <iframe src="https://www.youtube.com/embed/OJpOEkOS-Mk">
-                    height=180px
-                    width=320px
-                    title="YouTube video player"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                </iframe>
-            </div>
-            <div style="position:absolute; bottom:20px;right:10px">
-                <h4>@Model.videotitles[3]</h4>
-                <iframe src="https://www.youtube.com/embed/ybBAq2BnBX0">
-                    height=180px
-                    width=320px
-                    title="YouTube video player"
-                    frameborder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                </iframe>
-            </div>
-            
-
-            
-        </div>  
+    <div class="main-container1">
 
 
+        <div class="ana-hero">
+            <div class="main-textstyle1">Aynısı Evde'ye hoş geldin, @Model.username.</div>
+            <p class="ana-alt">Evdeki malzemelerle yapabileceğin yemekleri bul, sevdiğin tarifleri favorilerine ekle.</p>
 
+
+            <div class="ana-butonlar">
+                <a class="btn btn-warning" asp-page="/FoodBlueprint">🍽 Tariflere göz at</a>
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="btn btn-success" asp-page="/evdevar">🥕 Evdeki malzemeler</a>
+                    <a class="btn btn-outline-warning" asp-page="/Favoriler">★ Favorilerim</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary" asp-page="/Account/Login">Giriş yap</a>
+                    <a class="btn btn-outline-primary" asp-page="/Account/Register">Kayıt ol</a>
+                }
+            </div>
+        </div>
+
+        <h2 class="ana-baslik">Günün önerileri</h2>
+
+        <div class="row row-cols-1 row-cols-md-2 g-3 px-4 pb-3">
+            @for (int i = 0; i < Model.videotitles.Count; i++)
+            {
+                <div class="col">
+                    <div class="card video-kart">
+                        <div class="card-header">@Model.videotitles[i]</div>
+
+                        <div class="ratio ratio-16x9">
+                            <iframe src="@Model.videolinks[i]"
+                                    title="@Model.videotitles[i]"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
 
     </div>
 </body>

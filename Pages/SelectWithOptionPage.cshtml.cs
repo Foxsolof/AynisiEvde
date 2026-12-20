@@ -38,11 +38,11 @@ namespace AynısıEvde.Pages
                     .Select(ri => ri.recipe_id);
 
                 // Tarif idleri listesinin hangileri varsa onları listele
-                Recipe_list = await _context.recipes_table.Where(r => (matchingRecipeIds.Contains(r.recipe_id) )).Where(e=> e.recipe_name.ToUpper().Contains(SelectedName.ToUpper())).ToListAsync();
+                Recipe_list = await _context.recipes_table.Where(e => e.approval == true).Where(r => (matchingRecipeIds.Contains(r.recipe_id) )).Where(e=> e.recipe_name.ToUpper().Contains(SelectedName.ToUpper())).ToListAsync();
             }
             else
             {
-                Recipe_list = await _context.recipes_table.Where(e => e.recipe_name.ToUpper().Contains(SelectedName.ToUpper())).ToListAsync();
+                Recipe_list = await _context.recipes_table.Where(e=>e.approval==true).Where(e => e.recipe_name.ToUpper().Contains(SelectedName.ToUpper())).ToListAsync();
             }
         }
     }

@@ -28,6 +28,7 @@ namespace AynısıEvde.Controllers
                     r.recipe_id,
                     r.recipe_name,
                     r.recipe,
+                    r.recipe_video,
                     ingredients = access_point.recipe_Ingredient_List.Where(i => i.recipe_id == r.recipe_id)
                     .Select(i => new
                     {

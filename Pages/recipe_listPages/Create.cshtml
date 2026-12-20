@@ -32,16 +32,30 @@
                 <input asp-for="Recipe_list.recipe_video" class="form-control" />
                 <span asp-validation-for="Recipe_list.recipe_video" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Recipe_list.user_id" class="control-label"></label>
-                <input asp-for="Recipe_list.user_id" class="form-control" />
-                <span asp-validation-for="Recipe_list.user_id" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Recipe_list.approval" class="control-label"></label>
-                <input asp-for="Recipe_list.approval" class="form-check-input" />
-                <span asp-validation-for="Recipe_list.approval" class="text-danger"></span>
-            </div>
+            
+            
+                    <div class="row mb-2">
+                        <div class="col-md-5">
+                            <select id="malzemeSecim" class="form-control">
+                                <option value="">-- Malzeme Seçin --</option>
+                                @foreach (var ing in Model.ing_list)
+                                {
+                                    <option value="@ing.ingredient_id">@ing.ingredient_name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="number" step="any" min="0.01" id="malzemeMiktar" class="form-control" placeholder="Miktar" />
+                        </div>
+                        <div class="col-md-3">
+                            <button type="button" id="btnEkle" class="btn btn-secondary w-100">Listeye Ekle</button>
+                        </div>
+                    </div>
+
+                    <ul id="secilenListe" class="list-group mb-3"></ul>
+                    @* <div class="col-md-4">
+                        <input asp-for="SelectedName" class="form-control" aria-required="true" />
+                    </div> *@
             <div class="form-group">
                 <input type="submit" value="Create" class="btn btn-primary" />
             </div>
@@ -56,5 +70,73 @@
 </body>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        const btnEkle = document.getElementById("btnEkle");
+        const selectEl = document.getElementById("malzemeSecim");
+        const miktarEl = document.getElementById("malzemeMiktar");
+        const liste = document.getElementById("secilenListe");
+
+        function indexleriGuncelle() {
+            if (!liste) return;
+            const items = liste.querySelectorAll("li");
+            items.forEach((li, i) => {
+                const idInp = li.querySelector(".inp-id");
+                const amountInp = li.querySelector(".inp-amount");
+                if (idInp) idInp.setAttribute("name", `Selected[${i}].ingredient_id`);
+                if (amountInp) amountInp.setAttribute("name", `Selected[${i}].amount`);
+            });
+        }
+
+        if (
+            btnEkle &&
+            selectEl instanceof HTMLSelectElement &&
+            miktarEl instanceof HTMLInputElement &&
+            liste
+        ) {
+            btnEkle.addEventListener("click", function () {
+                const id = selectEl.value;
+                const miktar = miktarEl.value.trim();
+
+                if (!id || !miktar || parseFloat(miktar) <= 0) return;
+
+                const ad = selectEl.options[selectEl.selectedIndex].text;
+
+                const li = document.createElement("li");
+                li.className = "list-group-item d-flex justify-content-between align-items-center";
+                li.textContent = `${ad} - ${miktar}`;
+
+                const inpId = document.createElement("input");
+                inpId.type = "hidden";
+                inpId.className = "inp-id";
+                inpId.value = id;
+
+                const inpAmount = document.createElement("input");
+                inpAmount.type = "hidden";
+                inpAmount.className = "inp-amount";
+                inpAmount.value = miktar;
+
+                const btnSil = document.createElement("button");
+                btnSil.type = "button";
+                btnSil.className = "btn btn-sm btn-danger";
+                btnSil.textContent = "Sil";
+                btnSil.addEventListener("click", function () {
+                    li.remove();
+                    indexleriGuncelle();
+                });
+
+                li.appendChild(inpId);
+                li.appendChild(inpAmount);
+                li.appendChild(btnSil);
+                liste.appendChild(li);
+
+                indexleriGuncelle();
+                miktarEl.value = "";
+                selectEl.value = "";
+            });
+        }
+    </script>
 }

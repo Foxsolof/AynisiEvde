@@ -58,10 +58,9 @@ namespace AynısıEvde.Pages.account
                 }
                 catch (FormatException)
                 {
-                    // Eski kayıt düz metin olabilir, aşağıda kontrol edilecek
+                    
                 }
 
-                // Geçiş: eski düz metin şifre eşleşirse hemen hash'leyip kaydet
                 if (!ok && !looksHashed && user.password == Input.Password)
                 {
                     user.password = _hasher.HashPassword(user, Input.Password);

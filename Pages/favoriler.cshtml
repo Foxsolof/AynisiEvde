@@ -1,0 +1,141 @@
+﻿@page
+@model AynısıEvde.Pages.FavorilerModel
+@{
+    ViewData["Title"] = "Favorilerim";
+}
+
+<style>
+    /* kartın üstüne gelince hafifçe yukarı kalkar */
+    .tarif-kart {
+        overflow: hidden;
+        border-radius: 14px;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+        .tarif-kart:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+        }
+    /* kapak fotoğrafı hafifçe yakınlaşır */
+    .tarif-kapak {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s;
+    }
+
+    .tarif-kart:hover .tarif-kapak {
+        transform: scale(1.05);
+    }
+</style>
+
+<div class="main-container1 p-3">
+
+    <h1 class="text-center mb-4">Favorilerim</h1>
+
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-10">
+            <input asp-for="Arama" class="form-control" placeholder="Favorilere eklemek için tarif ara..." />
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-secondary w-100">Ara</button>
+        </div>
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.Arama))
+    {
+        <h4>Arama sonuçları</h4>
+
+        @if (Model.Sonuclar.Count == 0)
+        {
+            <p>Eklenebilecek yeni bir tarif bulunamadı.</p>
+        }
+        else
+        {
+            <table class="table">
+                <tbody>
+                    @foreach (var tarif in Model.Sonuclar)
+                    {
+                        // video linkinden YouTube kapak fotoğrafını bul
+                        string kapak = "";
+                        if (tarif.recipe_video != null && tarif.recipe_video.Contains("/embed/"))
+                        {
+                            string videoId = tarif.recipe_video.Split("/embed/")[1].Split("?")[0].Split("&")[0];
+                            kapak = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+                        }
+
+                        <tr class="align-middle">
+                            <td style="width:140px">
+                                <div class="ratio ratio-16x9">
+                                    @if (kapak != "")
+                                    {
+                                        <img src="@kapak" alt="@tarif.recipe_name" class="rounded" style="object-fit:cover" />
+                                    }
+                                    else
+                                    {
+                                        <span class="d-flex align-items-center justify-content-center bg-secondary-subtle rounded fs-3">🍽</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>@tarif.recipe_name</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm" asp-page="/FoodBlueprint" asp-route-id="@tarif.recipe_id">Tarife git</a>
+                                <form method="post" asp-page-handler="Ekle" asp-route-id="@tarif.recipe_id" class="d-inline">
+                                    <input type="hidden" name="Arama" value="@Model.Arama" />
+                                    <button type="submit" class="btn btn-success btn-sm">Favoriye ekle</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    }
+
+    @if (Model.Favori_tarifler.Count == 0)
+    {
+        <p class="text-center mt-4">Henüz favori tarifin yok. Yukarıdan arayıp ekleyebilirsin.</p>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 mt-1">
+            @foreach (var tarif in Model.Favori_tarifler)
+            {
+                // video linkinden YouTube kapak fotoğrafını bul
+                string kapak = "";
+                if (tarif.recipe_video != null && tarif.recipe_video.Contains("/embed/"))
+                {
+                    string videoId = tarif.recipe_video.Split("/embed/")[1].Split("?")[0].Split("&")[0];
+                    kapak = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+                }
+
+                <div class="col">
+                    <div class="card h-100 tarif-kart">
+                        <a class="ratio ratio-16x9 overflow-hidden" asp-page="/FoodBlueprint" asp-route-id="@tarif.recipe_id">
+                            @if (kapak != "")
+                            {
+                                <img src="@kapak" alt="@tarif.recipe_name" class="tarif-kapak" />
+                            }
+                            else
+                            {
+                                <span class="d-flex align-items-center justify-content-center bg-secondary-subtle fs-1">🍽</span>
+                            }
+                        </a>
+
+                        <div class="card-body text-center">
+                            <h5 class="card-title mb-0">@tarif.recipe_name</h5>
+                        </div>
+
+                        <div class="card-footer d-flex justify-content-center gap-2">
+                            <a class="btn btn-warning btn-sm" asp-page="/FoodBlueprint" asp-route-id="@tarif.recipe_id">Tarife git</a>
+                            <form method="post" asp-page-handler="Cikar" asp-route-id="@tarif.recipe_id" class="m-0">
+                                <input type="hidden" name="Arama" value="@Model.Arama" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Favorilerden çıkar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

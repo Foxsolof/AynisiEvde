@@ -6,8 +6,6 @@
 }
 <body class="main-body1">
 
-    <div style="height:30px;width:100px;background-color:rgb(150, 200, 165);border:solid black 1px;margin-bottom:20px;text-align:center;border-radius:5px">
-    <a asp-page="Create">Create New</a>
 </div>
 <table class="table">
     <thead>
@@ -22,7 +20,7 @@
                 @Html.DisplayNameFor(model => model.Recipe_list[0].recipe_video)
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Recipe_list[0].user_id)
+                Username
             </th>
             <th>
                 @Html.DisplayNameFor(model => model.Recipe_list[0].approval)
@@ -79,7 +77,15 @@ else
 }
             </td>
             <td>
-                @Html.DisplayFor(model => item.user_id)
+                        @foreach (var userx in Model.useri)
+                        {
+                            if (item.user_id == userx.user_id)
+                            {
+                                @userx.username
+                                break;
+                                
+                            }
+                        }
             </td>
             <td>
                 @Html.DisplayFor(model => item.approval)

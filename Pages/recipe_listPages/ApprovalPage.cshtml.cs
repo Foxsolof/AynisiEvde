@@ -18,10 +18,12 @@ public class ApprovalPageModel : BaseButtonedPageModel
     }
 
     public IList<recipe_list> Recipe_list { get; set; } = default!;
+    public IList<kullanıcı> useri { get; set; } = default!;
 
     public async Task OnGetAsync()
     {
         Recipe_list = await _context.recipes_table.ToListAsync();
+        useri=await _context.user_data_table.ToListAsync();
     }
 
     public async Task<IActionResult> OnPostApprovalAsync(int id)

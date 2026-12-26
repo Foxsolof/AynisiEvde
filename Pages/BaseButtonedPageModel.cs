@@ -1,10 +1,23 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using AynısıEvde.model;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace AynısıEvde.Pages
 {
-    public class BaseButtonedPageModel:PageModel
+    public class BaseButtonedPageModel : PageModel
     {
+
+        protected bool Yetkili(recipe_list tarif)
+        {
+            if (HttpContext.User.IsInRole("Admin"))
+            {
+                return true;
+            }
+            var userId = HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return userId != null && tarif.user_id.ToString() == userId;
+        }
+
         public IActionResult OnPostToggleTheme(int? id)
         {
 
@@ -16,7 +29,7 @@ namespace AynısıEvde.Pages
 
             CookieOptions options = new CookieOptions
             {
-                Expires = DateTime.Now.AddYears(1), // 1 yıl boyunca silinmesin
+                Expires = DateTime.Now.AddYears(1),
                 HttpOnly = true,
                 IsEssential = true,
                 Secure = false
@@ -24,7 +37,7 @@ namespace AynısıEvde.Pages
             Response.Cookies.Append("theme", newTheme, options);
             if (id.HasValue)
             {
-                return RedirectToPage(new { id=id});
+                return RedirectToPage(new { id = id });
             }
 
             return RedirectToPage();

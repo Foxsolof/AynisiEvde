@@ -33,6 +33,10 @@ namespace AynısıEvde.Pages
             {
                 return NotFound();
             }
+            if (!rec.approval && !Yetkili(rec))
+            {
+                return NotFound();
+            }
             var ing = await db.recipe_Ingredient_List
                 .Include(x => x.ingredient)
                 .Where(x => x.recipe_id == targetid)

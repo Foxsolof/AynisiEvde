@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using AynısıEvde.model;
 using AynısıEvde.data;
 
 namespace AynısıEvde.Pages.recipe_listPages;
 
+[Authorize]
 public class EditModel : BaseButtonedPageModel
 {
     private readonly testdatabase _context;
@@ -37,12 +38,13 @@ public class EditModel : BaseButtonedPageModel
         if (recipe_list is null)
             return NotFound();
 
+        if (!Yetkili(recipe_list))
+            return Forbid();
+
         Recipe_list = recipe_list;
 
-       
         ing_list = await _context.malzemeler.ToListAsync();
 
-        
         Selected = await (
             from ri in _context.recipe_Ingredient_List
             join m in _context.malzemeler on ri.ingredient_id equals m.ingredient_id
@@ -61,27 +63,34 @@ public class EditModel : BaseButtonedPageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        // önce veritabanındaki asıl kaydı bul ve yetkiyi kontrol et
+        var tarif = await _context.recipes_table.FindAsync(Recipe_list.recipe_id);
+        if (tarif is null)
+            return NotFound();
+
+        if (!Yetkili(tarif))
+            return Forbid();
+
         if (!ModelState.IsValid)
         {
             ing_list = await _context.malzemeler.ToListAsync();
             return Page();
         }
 
-        _context.Attach(Recipe_list).State = EntityState.Modified;
+        tarif.recipe_name = Recipe_list.recipe_name;
+        tarif.recipe = Recipe_list.recipe;
+        tarif.recipe_video = Recipe_list.recipe_video;
 
-        // 1. Veritabanında bu tarife ait mevcut malzemeleri çek
         var mevcutMalzemeler = await _context.recipe_Ingredient_List
-            .Where(x => x.recipe_id == Recipe_list.recipe_id)
+            .Where(x => x.recipe_id == tarif.recipe_id)
             .ToListAsync();
 
-        // 2. Artık formdan gelmeyenleri (kullanılmayanları) SİL
         var gelenIdler = Selected.Select(s => s.ingredient_id).ToHashSet();
         var silinecekler = mevcutMalzemeler
             .Where(m => !gelenIdler.Contains(m.ingredient_id))
             .ToList();
         _context.recipe_Ingredient_List.RemoveRange(silinecekler);
 
-        // 3. Gelenleri kontrol et: varsa MİKTARINI GÜNCELLE, yoksa YENİ EKLE
         foreach (var item in Selected)
         {
             var mevcut = mevcutMalzemeler.FirstOrDefault(m => m.ingredient_id == item.ingredient_id);
@@ -93,30 +102,15 @@ public class EditModel : BaseButtonedPageModel
             {
                 _context.recipe_Ingredient_List.Add(new recipe_ingredient_list
                 {
-                    recipe_id = Recipe_list.recipe_id,
+                    recipe_id = tarif.recipe_id,
                     ingredient_id = item.ingredient_id,
                     amount = item.amount
                 });
             }
         }
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!recipe_listExists(Recipe_list.recipe_id))
-                return NotFound();
-            else
-                throw;
-        }
+        await _context.SaveChangesAsync();
 
         return RedirectToPage("./Index");
-    }
-
-    private bool recipe_listExists(int recipe_id)
-    {
-        return _context.recipes_table.Any(e => e.recipe_id == recipe_id);
     }
 }

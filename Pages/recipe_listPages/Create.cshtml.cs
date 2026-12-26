@@ -1,8 +1,9 @@
+using AynısıEvde.data;
+using AynısıEvde.model;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
-using AynısıEvde.model;
-using AynısıEvde.data;
 using System.Security.Claims;
 
 namespace AynısıEvde.Pages.recipe_listPages;
@@ -20,6 +21,11 @@ public class CreateModel : BaseButtonedPageModel
     [BindProperty]
     public List<SecilenMalzeme> Selected { get; set; } = new();
     public IList<ingredient_list> ing_list { get; set; } = default!;
+    [BindProperty]
+    public List<int> SecilenIdler { get; set; } = new List<int>();
+    public IList<category_list> kat_list { get; set; } = default!;
+
+
 
     public CreateModel(testdatabase context)
     {
@@ -37,6 +43,7 @@ public class CreateModel : BaseButtonedPageModel
         }
 
         ing_list = await _context.malzemeler.ToListAsync();
+        kat_list=await _context.kategoriler.ToListAsync();
         return Page();
     }
 

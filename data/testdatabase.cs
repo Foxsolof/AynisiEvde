@@ -81,6 +81,15 @@ namespace AynısıEvde.data
        new recipe_ingredient_list { recipe_id = 3, ingredient_id = 4, amount = 750 }
 
        );
+
+            modelBuilder.Entity<category_list>().HasData(
+       new category_list { category_id=1,category_name="Glutensiz"},
+       new category_list { category_id = 2, category_name = "Kahvaltı" },
+       new category_list { category_id = 3, category_name = "Ogle" },
+       new category_list { category_id = 4, category_name = "Aksam" }
+
+       );
+
         }
         public DbSet<ingredient_list> malzemeler { get; set; } = default!;
         public DbSet<category_list> kategoriler { get; set; } = default!;

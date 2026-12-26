@@ -40,6 +40,28 @@ namespace AynısıEvde.Migrations
                         .IsUnique();
 
                     b.ToTable("kategoriler");
+
+                    b.HasData(
+                        new
+                        {
+                            category_id = 1,
+                            category_name = "Glutensiz"
+                        },
+                        new
+                        {
+                            category_id = 2,
+                            category_name = "Kahvaltı"
+                        },
+                        new
+                        {
+                            category_id = 3,
+                            category_name = "Ogle"
+                        },
+                        new
+                        {
+                            category_id = 4,
+                            category_name = "Aksam"
+                        });
                 });
 
             modelBuilder.Entity("AynısıEvde.model.favourites_list", b =>

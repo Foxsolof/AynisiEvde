@@ -72,12 +72,12 @@
                             @(currentTheme == "light" ? "☀️ Aydınlık Mod" : "🌙 Karanlık Mod")
                         </button>
                     </form>
-                    <form method="get" asp-page="./FoodBlueprint">
+                    @* <form method="get" asp-page="./FoodBlueprint">
                         <div class="input-group">
                             <input type="number" name="id" class="form-control" placeholder="Yemek ID girin!(1,2..)" />
                             <button type="submit" class="btn btn-primary">Git</button>
                         </div>
-                    </form>
+                    </form> *@
                 </div>
             </div>
         </nav>
@@ -100,9 +100,9 @@
     <script>
                 const urlParams = new URLSearchParams(window.location.search);
             const recipeId = urlParams.get('id');
-            if (recipeId) {
-                document.getElementById('currentRecipeId').value = recipeId;
-            }
+            // if (recipeId) {
+            //     document.getElementById('currentRecipeId').value = recipeId;
+            // }
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

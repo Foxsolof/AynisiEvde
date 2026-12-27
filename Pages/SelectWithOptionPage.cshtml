@@ -7,7 +7,7 @@
 <h1>HomeSearch</h1>
 
 
-<form method="get" class="row g-2 mb-4">
+<form method="get" class="row g-2 mb-3">
     <div class="col-md-4">
         <select asp-for="Selected" class="form-select">
             <option value="">-- Tüm Malzemeler --</option>
@@ -18,8 +18,16 @@
         </select>
         
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <input asp-for="SelectedName" class="form-control" aria-required="true" />
+    </div>
+    <div class="col-md-auto">
+        <select asp-for="SecilenIdler" class="form-select w-auto" multiple size="2">
+        @foreach (var item in Model.kat_list)
+        {
+            <option value="@item.category_id">@item.category_name</option>
+        }
+    </select>
     </div>
     <div class="col-md-auto">
         <button type="submit" class="btn btn-success">Ara</button>
@@ -37,7 +45,9 @@
             <th>
                 @Html.DisplayNameFor(model => model.Recipe_list[0].recipe_video)
             </th>
-            
+            <th>
+                Kategoriler
+            </th>
             
             <th></th>
         </tr>
@@ -92,9 +102,31 @@
                         <span class="text-muted">Video eklenmemiş</span>
                     }
                 </td>
-                
-                
                 <td>
+                   
+                    <a asp-page="./FoodBlueprint" asp-route-id="@item.recipe_id">Sayfaya Git</a>
+                    
+                    <td>
+                        @{
+                            var tarifKategorileri = Model.katfor_list
+                                .Where(k => k.recipe_id == item.recipe_id)
+                                .Select(k => Model.kat_list.FirstOrDefault(c => c.category_id == k.category_id)?.category_name)
+                                .Where(ad => ad != null)
+                                .ToList();
+                        }
+
+                        @if (tarifKategorileri.Any())
+                        {
+                            foreach (var katAdi in tarifKategorileri)
+                            {
+                                <span class="badge bg-secondary me-1">@katAdi</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
                    
                     <a asp-page="./FoodBlueprint" asp-route-id="@item.recipe_id">Sayfaya Git</a>
                     

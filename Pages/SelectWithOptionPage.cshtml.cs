@@ -25,25 +25,42 @@ namespace AynısıEvde.Pages
         public String? SelectedName { get; set; }
         public IList<recipe_list> query { get; set; } = default!;
         //sayfa açıldığında ve güncellendiğinde?
+        [BindProperty(SupportsGet = true)]
+        public List<int> SecilenIdler { get; set; } = new List<int>();
+        public IList<category_list> kat_list { get; set; } = default!;
+        public IList<recipe_category_list> katfor_list { get; set; } = default!;
         public async Task OnGetAsync()
         {
             SelectedName=SelectedName ?? "";
             Recipe_inglist = await _context.recipe_Ingredient_List.ToListAsync();
             ing_list = await _context.malzemeler.ToListAsync();
+            kat_list = await _context.kategoriler.ToListAsync();
+            katfor_list = await _context.recipe_category_list.ToListAsync();
+            var sorgu = _context.recipes_table
+        .Where(r => r.approval == true &&
+                    r.recipe_name.ToUpper().Contains(SelectedName.ToUpper()));
+
+            
             if (Selected.HasValue && Selected > 0)
             {
-                // Önce hangi tariflerin id'sinin seçtiğimiz aramaya uygun onu bul
                 var matchingRecipeIds = _context.recipe_Ingredient_List
                     .Where(ri => ri.ingredient_id == Selected)
                     .Select(ri => ri.recipe_id);
 
-                // Tarif idleri listesinin hangileri varsa onları listele
-                Recipe_list = await _context.recipes_table.Where(e => e.approval == true).Where(r => (matchingRecipeIds.Contains(r.recipe_id) )).Where(e=> e.recipe_name.ToUpper().Contains(SelectedName.ToUpper())).ToListAsync();
+                sorgu = sorgu.Where(r => matchingRecipeIds.Contains(r.recipe_id));
             }
-            else
+
+            
+            if (SecilenIdler != null && SecilenIdler.Count > 0)
             {
-                Recipe_list = await _context.recipes_table.Where(e=>e.approval==true).Where(e => e.recipe_name.ToUpper().Contains(SelectedName.ToUpper())).ToListAsync();
+                var kategoriUyanRecipeIds = _context.recipe_category_list
+                    .Where(rc => SecilenIdler.Contains(rc.category_id))
+                    .Select(rc => rc.recipe_id);
+
+                sorgu = sorgu.Where(r => kategoriUyanRecipeIds.Contains(r.recipe_id));
             }
+
+            Recipe_list = await sorgu.ToListAsync();
         }
     }
 }

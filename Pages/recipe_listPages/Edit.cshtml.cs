@@ -28,6 +28,9 @@ public class EditModel : BaseButtonedPageModel
     [BindProperty]
     public List<SecilenMalzeme> Selected { get; set; } = new();
     public IList<ingredient_list> ing_list { get; set; } = default!;
+    [BindProperty]
+    public List<int> SecilenIdler { get; set; } = new List<int>();
+    public IList<category_list> kat_list { get; set; } = default!;
 
     public async Task<IActionResult> OnGetAsync(int? id)
     {
@@ -56,6 +59,14 @@ public class EditModel : BaseButtonedPageModel
                 amount = ri.amount
             }
         ).ToListAsync();
+
+        kat_list = await _context.kategoriler.ToListAsync();
+
+        SecilenIdler = await _context.recipe_category_list
+            .Where(rc => rc.recipe_id == Recipe_list.recipe_id)
+            .Select(rc => rc.category_id)
+            .ToListAsync();
+
 
         return Page();
     }
@@ -109,6 +120,21 @@ public class EditModel : BaseButtonedPageModel
             }
         }
 
+        await _context.SaveChangesAsync();
+        var mevcutKategoriler = await _context.recipe_category_list
+    .Where(x => x.recipe_id == tarif.recipe_id)
+    .ToListAsync();
+
+        _context.recipe_category_list.RemoveRange(mevcutKategoriler);
+
+        foreach (var katId in SecilenIdler)
+        {
+            _context.recipe_category_list.Add(new recipe_category_list // model sınıfının adı neyse onu yaz
+            {
+                recipe_id = tarif.recipe_id,
+                category_id = katId
+            });
+        }
         await _context.SaveChangesAsync();
 
         return RedirectToPage("./Index");

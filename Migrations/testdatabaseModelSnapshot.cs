@@ -61,6 +61,21 @@ namespace AynısıEvde.Migrations
                         {
                             category_id = 4,
                             category_name = "Aksam"
+                        },
+                        new
+                        {
+                            category_id = 5,
+                            category_name = "Corba"
+                        },
+                        new
+                        {
+                            category_id = 6,
+                            category_name = "Tatlı"
+                        },
+                        new
+                        {
+                            category_id = 7,
+                            category_name = "Aperatif"
                         });
                 });
 
@@ -187,6 +202,53 @@ namespace AynısıEvde.Migrations
                     b.HasIndex("category_id");
 
                     b.ToTable("recipe_category_list");
+
+                    b.HasData(
+                        new
+                        {
+                            recipe_id = 1,
+                            category_id = 2
+                        },
+                        new
+                        {
+                            recipe_id = 1,
+                            category_id = 3
+                        },
+                        new
+                        {
+                            recipe_id = 1,
+                            category_id = 4
+                        },
+                        new
+                        {
+                            recipe_id = 2,
+                            category_id = 2
+                        },
+                        new
+                        {
+                            recipe_id = 2,
+                            category_id = 3
+                        },
+                        new
+                        {
+                            recipe_id = 2,
+                            category_id = 4
+                        },
+                        new
+                        {
+                            recipe_id = 3,
+                            category_id = 2
+                        },
+                        new
+                        {
+                            recipe_id = 3,
+                            category_id = 3
+                        },
+                        new
+                        {
+                            recipe_id = 3,
+                            category_id = 4
+                        });
                 });
 
             modelBuilder.Entity("AynısıEvde.model.recipe_ingredient_list", b =>

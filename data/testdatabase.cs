@@ -86,8 +86,21 @@ namespace AynısıEvde.data
        new category_list { category_id=1,category_name="Glutensiz"},
        new category_list { category_id = 2, category_name = "Kahvaltı" },
        new category_list { category_id = 3, category_name = "Ogle" },
-       new category_list { category_id = 4, category_name = "Aksam" }
-
+       new category_list { category_id = 4, category_name = "Aksam" },
+       new category_list { category_id = 5, category_name = "Corba" },
+       new category_list { category_id = 6, category_name = "Tatlı" },
+       new category_list { category_id = 7, category_name = "Aperatif" }
+       );
+            modelBuilder.Entity<recipe_category_list>().HasData(
+       new recipe_category_list { category_id = 2, recipe_id=1 },
+       new recipe_category_list { category_id = 3, recipe_id = 1 },
+       new recipe_category_list { category_id = 4, recipe_id = 1 },
+       new recipe_category_list { category_id = 2, recipe_id = 2 },
+       new recipe_category_list { category_id = 3, recipe_id = 2 },
+       new recipe_category_list { category_id = 4, recipe_id = 2 },
+       new recipe_category_list { category_id = 2, recipe_id = 3 },
+       new recipe_category_list { category_id = 3, recipe_id = 3 },
+       new recipe_category_list { category_id = 4, recipe_id = 3 }
        );
 
         }

@@ -90,6 +90,19 @@ public class CreateModel : BaseButtonedPageModel
         }
         await _context.SaveChangesAsync();
 
+        recipe_category_list[] xo = new recipe_category_list[SecilenIdler.Count];
+        for (int i = 0; i < xo.Length; i++)
+        {
+            xo[i] = new recipe_category_list();
+            xo[i].category_id = SecilenIdler[i];
+            xo[i].recipe_id = Recipe_list.recipe_id;
+        }
+        for (int i = 0; i < x.Length; i++)
+        {
+            _context.recipe_category_list.Add(xo[i]);
+        }
+        await _context.SaveChangesAsync();
+
         return RedirectToPage("./Index");
     }
 }

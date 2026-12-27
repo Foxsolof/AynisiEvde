@@ -18,6 +18,9 @@ namespace AynısıEvde.Pages
         public bool Favoride { get; set; }
         public bool Onayli { get; set; }
 
+        public IList<recipe_category_list> katfor_list { get; set; } = default!;
+        public IList<category_list> kat_list { get; set; } = default!;
+
         private readonly testdatabase db;
 
         public FoodBlueprintModel(testdatabase _db)
@@ -28,6 +31,8 @@ namespace AynısıEvde.Pages
         public async Task<IActionResult> OnGetAsync(int? id)
         {
             int targetid = id ?? 1;
+            katfor_list = await db.recipe_category_list.ToListAsync();
+            kat_list = await db.kategoriler.ToListAsync();
             var rec = await db.recipes_table.FirstOrDefaultAsync(m => m.recipe_id == targetid);
             if (rec is null)
             {

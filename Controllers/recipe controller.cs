@@ -90,5 +90,73 @@ namespace AynısıEvde.Controllers
                 recipe_id = newRecipe.recipe_id
             });
         }
+
+
+
+        private async Task<bool> AdminMiAsync()
+        {
+            var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(userIdStr, out var userId))
+                return false;
+
+            
+            var user = await access_point.user_data_table.FindAsync(userId);
+            return user != null &&
+                   string.Equals(user.privilege_level, "Admin", StringComparison.OrdinalIgnoreCase);
+        }
+
+        [HttpGet("all")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        public async Task<IActionResult> GetAllRecipesForAdmin()
+        {
+            if (!await AdminMiAsync())
+                return Forbid(); // 403 Forbidden: Admin değilse kesinlikle engel
+
+            var recipes = await access_point.recipes_table
+                .OrderBy(r => r.approval)
+                .Select(r => new
+                {
+                    r.recipe_id,
+                    r.recipe_name,
+                    r.recipe,
+                    r.recipe_video,
+                    r.approval,
+                    r.user_id,
+                    ingredients = access_point.recipe_Ingredient_List
+                        .Where(i => i.recipe_id == r.recipe_id)
+                        .Select(i => new
+                        {
+                            name = i.ingredient!.ingredient_name,
+                            amount = i.amount,
+                            unit = i.ingredient.ingredient_unit
+                        }).ToList()
+                }).ToListAsync();
+
+            return Ok(recipes);
+        }
+
+        [HttpPut("{id}/approval")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+        public async Task<IActionResult> SetApproval(int id, [FromBody] bool approved)
+        {
+            if (!await AdminMiAsync())
+                return Forbid(); // 403 Forbidden: Admin değilse onay/red işlemi yapamaz
+
+            var recipe = await access_point.recipes_table.FindAsync(id);
+            if (recipe == null)
+                return NotFound("Tarif bulunamadı.");
+
+            recipe.approval = approved;
+            await access_point.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = approved ? "Tarif onaylandı." : "Tarifin onayı kaldırıldı.",
+                recipe_id = recipe.recipe_id,
+                approval = recipe.approval
+            });
+        }
+
+
     }
 }

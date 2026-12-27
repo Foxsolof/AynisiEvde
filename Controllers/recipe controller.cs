@@ -83,6 +83,18 @@ namespace AynısıEvde.Controllers
                 access_point.recipe_Ingredient_List.Add(link);
             }
             await access_point.SaveChangesAsync();
+            if (request.category_ids != null && request.category_ids.Count > 0)
+            {
+                foreach (var katId in request.category_ids.Distinct())
+                {
+                    access_point.recipe_category_list.Add(new recipe_category_list
+                    {
+                        recipe_id = newRecipe.recipe_id,
+                        category_id = katId
+                    });
+                }
+            }
+            await access_point.SaveChangesAsync();
 
             return Ok(new
             {
@@ -157,6 +169,20 @@ namespace AynısıEvde.Controllers
             });
         }
 
+
+        [HttpGet("categories")]
+        public async Task<IActionResult> GetCategories()
+        {
+            var kategoriler = await access_point.kategoriler
+                .Select(k => new
+                {
+                    category_id = k.category_id,
+                    category_name = k.category_name
+                })
+                .ToListAsync();
+
+            return Ok(kategoriler);
+        }
 
     }
 }

@@ -6,6 +6,7 @@
         public string recipe { get; set; } = "";
         public string recipe_video { get; set; } = "";
         public List<IngredientRequest> ingredients { get; set; } = new();
+        public List<int> category_ids { get; set; } = new();
     }
 
     public class IngredientRequest
